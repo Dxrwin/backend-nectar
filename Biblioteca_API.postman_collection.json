@@ -1,0 +1,588 @@
+{
+	"info": {
+		"name": "API Biblioteca",
+		"description": "Colección completa de endpoints para la API de Biblioteca",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "1. Registrar Usuario Normal",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"usuario@test.com\",\n  \"username\": \"usuario1\",\n  \"nombre_completo\": \"Usuario de Prueba\",\n  \"password\": \"password123\",\n  \"es_admin\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/registro",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "registro"]
+						}
+					}
+				},
+				{
+					"name": "2. Registrar Usuario Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin2@biblioteca.com\",\n  \"username\": \"admin2\",\n  \"nombre_completo\": \"Administrador 2\",\n  \"password\": \"admin123\",\n  \"es_admin\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/registro",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "registro"]
+						}
+					}
+				},
+				{
+					"name": "3. Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"token\", jsonData.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "4. Obtener Perfil",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/perfil",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "perfil"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Libros",
+			"item": [
+				{
+					"name": "1. Listar Todos los Libros",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/libros/?skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["libros", ""],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "2. Buscar Libros",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/libros/?buscar=garcía",
+							"host": ["{{base_url}}"],
+							"path": ["libros", ""],
+							"query": [
+								{
+									"key": "buscar",
+									"value": "garcía"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "3. Obtener Libro por ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/libros/1",
+							"host": ["{{base_url}}"],
+							"path": ["libros", "1"]
+						}
+					}
+				},
+				{
+					"name": "4. Crear Libro (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Cien años de soledad\",\n  \"autor\": \"Gabriel García Márquez\",\n  \"isbn\": \"978-0307474728\",\n  \"editorial\": \"Editorial Sudamericana\",\n  \"anio_publicacion\": 1967,\n  \"descripcion\": \"Una obra maestra de la literatura latinoamericana\",\n  \"stock_total\": 5,\n  \"stock_disponible\": 5\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/libros/",
+							"host": ["{{base_url}}"],
+							"path": ["libros", ""]
+						}
+					}
+				},
+				{
+					"name": "5. Crear Otro Libro (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"El amor en los tiempos del cólera\",\n  \"autor\": \"Gabriel García Márquez\",\n  \"isbn\": \"978-0307389732\",\n  \"editorial\": \"Editorial Sudamericana\",\n  \"anio_publicacion\": 1985,\n  \"descripcion\": \"Una historia de amor que trasciende el tiempo\",\n  \"stock_total\": 3,\n  \"stock_disponible\": 3\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/libros/",
+							"host": ["{{base_url}}"],
+							"path": ["libros", ""]
+						}
+					}
+				},
+				{
+					"name": "6. Actualizar Libro (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"stock_total\": 10,\n  \"stock_disponible\": 8,\n  \"descripcion\": \"Descripción actualizada del libro\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/libros/1",
+							"host": ["{{base_url}}"],
+							"path": ["libros", "1"]
+						}
+					}
+				},
+				{
+					"name": "7. Eliminar Libro (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/libros/1",
+							"host": ["{{base_url}}"],
+							"path": ["libros", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Préstamos",
+			"item": [
+				{
+					"name": "1. Listar Préstamos",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/prestamos/?skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", ""],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "2. Filtrar Préstamos por Estado",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/prestamos/?estado=prestado",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", ""],
+							"query": [
+								{
+									"key": "estado",
+									"value": "prestado"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "3. Obtener Préstamo por ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/prestamos/1",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", "1"]
+						}
+					}
+				},
+				{
+					"name": "4. Crear Préstamo (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"libro_id\": 1,\n  \"fecha_devolucion_estimada\": \"2025-12-31T00:00:00\",\n  \"observaciones\": \"Préstamo de prueba\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/prestamos/?usuario_id=2",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", ""],
+							"query": [
+								{
+									"key": "usuario_id",
+									"value": "2",
+									"description": "ID del usuario que recibe el préstamo"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "5. Actualizar Préstamo (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"observaciones\": \"Observación actualizada\",\n  \"estado\": \"prestado\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/prestamos/1",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", "1"]
+						}
+					}
+				},
+				{
+					"name": "6. Devolver Libro (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/prestamos/1/devolver",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", "1", "devolver"]
+						}
+					}
+				},
+				{
+					"name": "7. Mis Préstamos",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/prestamos/usuario/mis-prestamos",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", "usuario", "mis-prestamos"]
+						}
+					}
+				},
+				{
+					"name": "8. Eliminar Préstamo (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/prestamos/1",
+							"host": ["{{base_url}}"],
+							"path": ["prestamos", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Root",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": ["{{base_url}}"],
+							"path": [""]
+						}
+					}
+				},
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+

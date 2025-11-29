@@ -1,0 +1,22 @@
+# Dependencias esenciales para la API de Biblioteca
+
+# Framework Web
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+
+# Base de datos
+SQLAlchemy==2.0.25
+PyMySQL==1.1.1
+
+# Seguridad y autenticación
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.6
+
+# Configuración y validación
+pydantic==2.5.3
+pydantic-settings==2.1.0
+python-dotenv==1.0.0
+
+# Validación de email
+email-validator==2.1.0
